@@ -7,9 +7,12 @@
     <UserSecretsId>ebd224cb-575e-4b93-8047-d91879c02267</UserSecretsId>
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
     <DockerfileContext>.</DockerfileContext>
+    <!-- Test projects live under repo root; exclude from implicit content/static web globs (avoids MSB3030 / recursive output). -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);tests/**;ConwayGameOfLife.Tests/**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="tests/**" />
     <Compile Remove="ConwayGameOfLife.Tests/**" />
   </ItemGroup>
 

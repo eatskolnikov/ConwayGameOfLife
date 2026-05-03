@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\ConwayGameOfLife.csproj" />
+    <ProjectReference Include="..\..\ConwayGameOfLife.csproj" />
   </ItemGroup>
 
 </Project>

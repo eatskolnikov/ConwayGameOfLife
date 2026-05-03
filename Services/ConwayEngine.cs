@@ -23,4 +23,17 @@ public static class ConwayEngine
 
         return BoardState.Create(current.Width, current.Height, nextLive);
     }
+
+    /// <summary>Applies <see cref="NextState"/> exactly <paramref name="generations"/> times (0 is a no-op).</summary>
+    public static BoardState AdvanceBy(BoardState current, int generations)
+    {
+        ArgumentNullException.ThrowIfNull(current);
+        if (generations < 0)
+            throw new ArgumentOutOfRangeException(nameof(generations), generations, "Generations cannot be negative.");
+
+        var state = current;
+        for (var i = 0; i < generations; i++)
+            state = NextState(state);
+        return state;
+    }
 }
