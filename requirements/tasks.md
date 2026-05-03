@@ -20,7 +20,7 @@ Derivado de [premise.md](premise.md). Orden sugerido: dominio y pruebas primero,
 
 ## 3. Persistencia (requisito no funcional)
 
-- [ ] **3.1** Elegir almacenamiento que sobreviva a reinicio del proceso (p. ej. SQLite, archivo JSON en volumen, etc.).
+- [x] **3.1** Elegir almacenamiento que sobreviva a reinicio del proceso (p. ej. SQLite, archivo JSON en volumen, etc.).
 - [ ] **3.2** Persistir tableros con ID estable; operaciones de lectura/escritura por ID.
 - [ ] **3.3** (Opcional recomendado) Considerar acceso concurrente (lecturas/escrituras simultáneas al mismo ID) y documentar o implementar mitigación mínima.
 
