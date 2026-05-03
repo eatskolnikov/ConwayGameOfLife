@@ -3,7 +3,8 @@ using ConwayGameOfLife.Models;
 namespace ConwayGameOfLife.Services;
 
 /// <summary>
-/// Advances a <see cref="BoardState"/> by one Conway generation (O(width × height) per step).
+/// Conway stepping on a finite board. Each generation scans the full grid (O(width × height));
+/// live cells are stored sparsely in <see cref="BoardState"/> but neighbor counts use that dense scan.
 /// </summary>
 public static class ConwayEngine
 {
@@ -36,4 +37,33 @@ public static class ConwayEngine
             state = NextState(state);
         return state;
     }
+
+    /// <summary>
+    /// Repeatedly applies <see cref="NextState"/> until the board is unchanged (still life, period 1) or <paramref name="maxIterations"/> is reached.
+    /// Oscillators with period &gt; 1 never satisfy <c>next.Equals(state)</c> and therefore return <c>ReachedStable: false</c>.
+    /// </summary>
+    /// <param name="maxIterations">Maximum generations to evaluate (must be ≥ 1).</param>
+    public static StableRunResult TryAdvanceUntilStable(BoardState initial, int maxIterations)
+    {
+        ArgumentNullException.ThrowIfNull(initial);
+        if (maxIterations < 1)
+            throw new ArgumentOutOfRangeException(nameof(maxIterations), maxIterations, "Must be at least 1.");
+
+        var state = initial;
+        for (var i = 0; i < maxIterations; i++)
+        {
+            var next = NextState(state);
+            if (next.Equals(state))
+                return new StableRunResult(true, state, i + 1);
+            state = next;
+        }
+
+        return new StableRunResult(false, state, maxIterations);
+    }
 }
+
+/// <summary>Result of <see cref="ConwayEngine.TryAdvanceUntilStable"/>.</summary>
+/// <param name="ReachedStable">True if a fixed point was reached (two identical consecutive generations).</param>
+/// <param name="Board">The stable board when <paramref name="ReachedStable"/> is true; otherwise the board after <paramref name="GenerationsTried"/> steps.</param>
+/// <param name="GenerationsTried">Number of <see cref="ConwayEngine.NextState"/> evaluations performed.</param>
+public readonly record struct StableRunResult(bool ReachedStable, BoardState Board, int GenerationsTried);
