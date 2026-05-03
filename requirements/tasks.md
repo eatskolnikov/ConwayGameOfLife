@@ -13,7 +13,7 @@ Derivado de [premise.md](premise.md). Orden sugerido: dominio y pruebas primero,
 ## 2. Motor del juego (lógica pura)
 
 - [x] **2.1** Implementar reglas de Conway (vecinos, nacimiento/supervivencia/muerte) sobre el modelo elegido.
-- [ ] **2.2** Implementar un paso: `NextState(board)`.
+- [x] **2.2** Implementar un paso: `NextState(board)`.
 - [ ] **2.3** Implementar `AdvanceBy(board, n)` reutilizando un paso (evitar duplicar lógica).
 - [ ] **2.4** Implementar detección de “estado final” según criterio acordado en 1.2 (estático, oscilador de periodo conocido, o ambos) y tope máximo de iteraciones.
 - [ ] **2.5** Asegurar complejidad razonable por paso (p. ej. O(celdas activas) si se usa representación sparse).
