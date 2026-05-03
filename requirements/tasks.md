@@ -8,7 +8,7 @@ Derivado de [premise.md](premise.md). Orden sugerido: dominio y pruebas primero,
 
 - [x] **1.1** Definir representación del tablero (celdas vivas/muertas, tamaño finito vs infinito sparse, formato JSON de entrada/salida).
 - [x] **1.2** Documentar supuestos explícitos (bordes del tablero, toroidal vs muerto fuera, IDs, límites de tamaño/pasos) en README o `requirements/assumptions.md`.
-- [ ] **1.3** Listar casos borde del dominio (tablero vacío, una celda, ya estable/oscilador, `X` = 0, tablero inexistente, etc.).
+- [x] **1.3** Listar casos borde del dominio (tablero vacío, una celda, ya estable/oscilador, `X` = 0, tablero inexistente, etc.).
 
 ## 2. Motor del juego (lógica pura)
 

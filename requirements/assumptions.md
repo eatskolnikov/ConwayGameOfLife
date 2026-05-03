@@ -29,3 +29,17 @@ Documento vivo alineado con las tareas 1.2–1.3 y con [`premise.md`](premise.md
 ## Persistencia
 
 - El estado de los tableros debe **sobrevivir a reinicios** del proceso; el mecanismo concreto (p. ej. SQLite, ficheros) se documentará en el README al implementarse la tarea 3.x.
+
+## Casos borde del dominio (checklist)
+
+| Caso | Comportamiento esperado |
+|------|-------------------------|
+| Tablero sin celdas vivas (`liveCells: []`) | Válido: tablero totalmente muerto. |
+| Tablero 1×1 con una celda viva | Válido; muere en el siguiente paso (0 vecinos). |
+| `X = 0` pasos en “avanzar N” | Sin cambios de estado (cero aplicaciones de reglas). |
+| ID de tablero inexistente | Error 404 en la API cuando exista persistencia. |
+| Patrón ya estable (still life) | Una iteración del endpoint “siguiente estado” devuelve el mismo patrón; “estado final” puede resolverse en un paso. |
+| Oscilador (p. ej. periodo 2) | Con la definición actual de “final” (= dos estados idénticos consecutivos), **no** hay estado final; el endpoint con tope de intentos debe responder con error al agotarse. |
+| Payload con dimensiones negativas o cero | Rechazo 4xx (validación). |
+| Celda repetida o fuera de rango | Rechazo 4xx; el modelo de dominio ya lanza `ArgumentException` en `BoardState.Create`. |
+| Tablero máximo según configuración | Rechazo 4xx si se supera límite (pendiente de implementación en API). |
