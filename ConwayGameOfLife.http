@@ -1,6 +1,31 @@
 @ConwayGameOfLife_HostAddress = http://localhost:5154
 
-GET {{ConwayGameOfLife_HostAddress}}/weatherforecast/
+### Create board (3x3 blinker horizontal)
+POST {{ConwayGameOfLife_HostAddress}}/api/boards
+Content-Type: application/json
+
+{
+  "width": 5,
+  "height": 5,
+  "liveCells": [
+    { "row": 2, "column": 1 },
+    { "row": 2, "column": 2 },
+    { "row": 2, "column": 3 }
+  ]
+}
+
+### Get current board (replace BOARD_ID)
+@BOARD_ID = 00000000-0000-0000-0000-000000000000
+GET {{ConwayGameOfLife_HostAddress}}/api/boards/{{BOARD_ID}}
 Accept: application/json
+
+### Advance one generation
+POST {{ConwayGameOfLife_HostAddress}}/api/boards/{{BOARD_ID}}/next
+
+### Advance N generations
+POST {{ConwayGameOfLife_HostAddress}}/api/boards/{{BOARD_ID}}/advance?generations=3
+
+### Resolve still-life (may return 422 for oscillators)
+POST {{ConwayGameOfLife_HostAddress}}/api/boards/{{BOARD_ID}}/final?maxIterations=50
 
 ###
