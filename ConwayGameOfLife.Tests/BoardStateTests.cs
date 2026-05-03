@@ -12,6 +12,13 @@ public class BoardStateTests
     };
 
     [Fact]
+    public void Create_accepts_all_dead_board_empty_live_cells()
+    {
+        var board = BoardState.Create(5, 4, Array.Empty<CellCoordinate>());
+        Assert.Empty(board.LiveCells);
+    }
+
+    [Fact]
     public void Create_accepts_valid_board_and_deduplicates_is_not_needed_when_unique()
     {
         var board = BoardState.Create(3, 2, [new CellCoordinate(0, 0), new CellCoordinate(1, 2)]);
