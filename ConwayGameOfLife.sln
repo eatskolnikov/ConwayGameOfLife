@@ -5,7 +5,7 @@ VisualStudioVersion = 17.13.35825.156
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ConwayGameOfLife", "ConwayGameOfLife.csproj", "{273D1CA1-9B1C-47D5-8A64-FA7E38FEE8EC}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ConwayGameOfLife.Tests", "ConwayGameOfLife.Tests\ConwayGameOfLife.Tests.csproj", "{B189CAFB-6C9A-4BC4-931F-DC8EACE33449}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ConwayGameOfLife.Tests", "tests\ConwayGameOfLife.Tests\ConwayGameOfLife.Tests.csproj", "{B189CAFB-6C9A-4BC4-931F-DC8EACE33449}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
