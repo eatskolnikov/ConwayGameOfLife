@@ -428,3 +428,11 @@ FodyWeavers.xsd
 *.msm
 *.msp
 .DS_Store
+
+# Obsolete nested test path (tests live under tests/); safe to delete locally if it exists
+/ConwayGameOfLife.Tests/
+
+# Local SQLite database for board persistence
+boards.db
+boards.db-shm
+boards.db-wal
