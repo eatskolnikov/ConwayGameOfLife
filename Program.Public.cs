@@ -1,2 +1,2 @@
-/// <summary>Exposes <c>Program</c> to integration tests (<see cref="Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory{TEntryPoint}"/>).</summary>
+/// <summary>Exposes <c>Program</c> to ASP.NET Core integration tests.</summary>
 public partial class Program;

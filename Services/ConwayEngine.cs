@@ -42,6 +42,7 @@ public static class ConwayEngine
     /// Repeatedly applies <see cref="NextState"/> until the board is unchanged (still life, period 1) or <paramref name="maxIterations"/> is reached.
     /// Oscillators with period &gt; 1 never satisfy <c>next.Equals(state)</c> and therefore return <c>ReachedStable: false</c>.
     /// </summary>
+    /// <param name="initial">Board to evolve.</param>
     /// <param name="maxIterations">Maximum generations to evaluate (must be ≥ 1).</param>
     public static StableRunResult TryAdvanceUntilStable(BoardState initial, int maxIterations)
     {

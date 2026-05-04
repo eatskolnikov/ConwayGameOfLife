@@ -1,0 +1,100 @@
+{
+  "info": {
+    "_postman_id": "c7f3a2b1-4d5e-4f60-9c8b-1a2b3c4d5e6f",
+    "name": "Conway Game of Life API",
+    "description": "Collection for the Conway Game of Life HTTP API. Run **Create board** first; its test script stores `boardId` for the other requests.\n\nEnsure the API is running (`dotnet run`) and `baseUrl` matches your port (see `Properties/launchSettings.json`).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5154"
+    },
+    {
+      "key": "boardId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Boards",
+      "item": [
+        {
+          "name": "Create board",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const body = pm.response.json();",
+                  "    if (body && body.id) {",
+                  "        pm.collectionVariables.set('boardId', body.id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"width\": 3,\n  \"height\": 3,\n  \"liveCells\": [\n    { \"row\": 1, \"column\": 0 },\n    { \"row\": 1, \"column\": 1 },\n    { \"row\": 1, \"column\": 2 }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/api/boards",
+            "description": "Upload initial pattern (horizontal blinker). Returns **201** with `{ \"id\": \"...\" }` and sets collection variable `boardId`."
+          },
+          "response": []
+        },
+        {
+          "name": "Get board",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/boards/{{boardId}}",
+            "description": "Current persisted generation. **404** if `boardId` is missing or unknown."
+          },
+          "response": []
+        },
+        {
+          "name": "Next generation",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/boards/{{boardId}}/next",
+            "description": "Advance one step; state is saved. **404** if board not found."
+          },
+          "response": []
+        },
+        {
+          "name": "Advance N generations",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/boards/{{boardId}}/advance?generations=3",
+            "description": "Advance **generations** query steps (0 = no-op). **400** if negative or over configured max."
+          },
+          "response": []
+        },
+        {
+          "name": "Final (stable) state",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/boards/{{boardId}}/final?maxIterations=100",
+            "description": "Search for still-life (two identical consecutive generations). **422** if not found within **maxIterations**; oscillators do not count as final."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
