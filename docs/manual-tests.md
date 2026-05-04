@@ -1,6 +1,6 @@
 # Manual test plan — Conway Game of Life API
 
-This document lists **happy-path** checks only: each case expects success (**2xx**) with concrete board payloads so you can verify behavior without hand-simulating Conway steps. It does **not** cover validation failures (`400`), missing boards (`404`), failed final resolution (`422`), configuration limits, persistence-after-restart drills, or exploratory Swagger UI flows — add separate cases if you need those.
+This document lists **happy-path** checks only: each case expects success (**2xx**) with concrete board payloads so you can verify behavior without hand-simulating Conway steps. Every test includes a **Swagger (copy-paste)** line: JSON bodies for **POST /api/boards**, path/query hints for other operations, and step-by-step **Swagger UI** notes above. It does **not** cover validation failures (`400`), missing boards (`404`), failed final resolution (`422`), configuration limits, persistence-after-restart drills, or exploratory Swagger UI flows — add separate cases if you need those.
 
 ## Prerequisites
 
@@ -13,6 +13,14 @@ dotnet run
 
 - Default HTTP URL (see `Properties/launchSettings.json`): **`http://localhost:5154`**. If you use another host/port, set `$base` accordingly in the snippets below.
 
+### Swagger UI
+
+1. With the API running, open **`http://localhost:5154/swagger`** (adjust host/port if needed).
+2. Under **Boards**, expand the operation, click **Try it out**.
+3. For **`id`** path parameters, paste the GUID from the last **Create board** response (`id` field).
+4. Where a **Swagger (copy-paste)** block shows JSON, choose **`application/json`** and paste it into the request body. For **POST** calls with *no request body*, leave the body empty (Swagger often shows no body field for those operations).
+5. For **advance** and **final**, set the query parameters shown (`generations`, `maxIterations`) in the Swagger form before **Execute**.
+
 ## Conventions
 
 Each test case uses this shape:
@@ -22,6 +30,7 @@ Each test case uses this shape:
 | **ID** | Stable identifier (`TC-xx`). |
 | **Goal** | What this step proves. |
 | **Endpoint** | HTTP method and path (path parameters shown as `{id}` — substitute the GUID from the prior step). |
+| **Swagger (copy-paste)** | JSON body and/or path/query hints for **Try it out** in Swagger UI. |
 | **Request** | Example PowerShell you can paste (adjust `$base` / `$id`). |
 | **Expected status** | HTTP status code. |
 | **Expected body / headers** | What to assert on the response. |
@@ -44,6 +53,7 @@ Live cells: `(1,1)`, `(1,2)`, `(2,1)`, `(2,2)`.
 
 - **Goal:** Confirm the API is up and Swagger’s OpenAPI JSON is served.
 - **Endpoint:** `GET /swagger/v1/swagger.json`
+- **Swagger (copy-paste):** The generated **Boards** Swagger page does not expose this URL as an operation. Open a new browser tab to **`http://localhost:5154/swagger/v1/swagger.json`** (same host/port as your app) and search the text for `"title"` — it should be **`Conway Game of Life API`** inside `info`.
 - **Request:**
 
 ```powershell
@@ -65,6 +75,21 @@ $r.info.title
 
 - **Goal:** Upload initial block; receive id and `Location`.
 - **Endpoint:** `POST /api/boards`
+- **Swagger (copy-paste):** **POST /api/boards** — request body:
+
+```json
+{
+  "width": 4,
+  "height": 4,
+  "liveCells": [
+    { "row": 1, "column": 1 },
+    { "row": 1, "column": 2 },
+    { "row": 2, "column": 1 },
+    { "row": 2, "column": 2 }
+  ]
+}
+```
+
 - **Request:**
 
 ```powershell
@@ -102,6 +127,7 @@ Store **`$blockId`** for TC-03–TC-06.
 
 - **Goal:** Read persisted current generation; matches upload.
 - **Endpoint:** `GET /api/boards/{id}`
+- **Swagger (copy-paste):** **GET /api/boards/{id}** — set **`id`** to the GUID from TC-02. No request body.
 - **Request:**
 
 ```powershell
@@ -123,6 +149,7 @@ Invoke-RestMethod -Uri "$base/api/boards/$blockId" -Method Get
 
 - **Goal:** One Conway step leaves a still-life unchanged.
 - **Endpoint:** `POST /api/boards/{id}/next`
+- **Swagger (copy-paste):** **POST /api/boards/{id}/next** — set **`id`** to the block GUID from TC-02. No request body.
 - **Request:**
 
 ```powershell
@@ -142,6 +169,7 @@ Invoke-RestMethod -Uri "$base/api/boards/$blockId/next" -Method Post
 
 - **Goal:** Multi-step advance keeps still-life fixed.
 - **Endpoint:** `POST /api/boards/{id}/advance?generations=10`
+- **Swagger (copy-paste):** **POST /api/boards/{id}/advance** — set **`id`** to the block GUID from TC-02. Set query **`generations`** to **`10`**. No request body.
 - **Request:**
 
 ```powershell
@@ -161,6 +189,7 @@ Invoke-RestMethod -Uri "$base/api/boards/$blockId/advance?generations=10" -Metho
 
 - **Goal:** `final` finds stable state immediately and persists it.
 - **Endpoint:** `POST /api/boards/{id}/final?maxIterations=5`
+- **Swagger (copy-paste):** **POST /api/boards/{id}/final** — set **`id`** to the block GUID from TC-02. Set query **`maxIterations`** to **`5`**. No request body.
 - **Request:**
 
 ```powershell
@@ -185,6 +214,20 @@ Vertical phase: column 1, rows 0–2. After one step: horizontal middle row.
 
 - **Goal:** Upload vertical blinker; capture new id.
 - **Endpoint:** `POST /api/boards`
+- **Swagger (copy-paste):** **POST /api/boards** — request body:
+
+```json
+{
+  "width": 3,
+  "height": 3,
+  "liveCells": [
+    { "row": 0, "column": 1 },
+    { "row": 1, "column": 1 },
+    { "row": 2, "column": 1 }
+  ]
+}
+```
+
 - **Request:**
 
 ```powershell
@@ -217,6 +260,7 @@ Use **`$blinkerId`** for TC-08–TC-09.
 
 - **Goal:** Single step flips blinker to horizontal phase.
 - **Endpoint:** `POST /api/boards/{id}/next`
+- **Swagger (copy-paste):** **POST /api/boards/{id}/next** — set **`id`** to the blinker GUID from TC-07. No request body.
 - **Request:**
 
 ```powershell
@@ -243,6 +287,7 @@ $horizontalPhase = $h.liveCells | Sort-Object row, column
 
 - **Goal:** From horizontal phase, advancing **2** generations returns to the **horizontal** phase again (period 2).
 - **Endpoint:** `POST /api/boards/{id}/advance?generations=2`
+- **Swagger (copy-paste):** **POST /api/boards/{id}/advance** — set **`id`** to the blinker GUID from TC-07 (after TC-08 the stored board is horizontal). Set **`generations`** to **`2`**. No request body.
 - **Request:**
 
 ```powershell
@@ -271,6 +316,22 @@ After **4** generations the pattern translates by **(+1 row, +1 column)** on thi
 
 - **Goal:** Upload glider; capture id.
 - **Endpoint:** `POST /api/boards`
+- **Swagger (copy-paste):** **POST /api/boards** — request body:
+
+```json
+{
+  "width": 6,
+  "height": 6,
+  "liveCells": [
+    { "row": 0, "column": 1 },
+    { "row": 1, "column": 2 },
+    { "row": 2, "column": 0 },
+    { "row": 2, "column": 1 },
+    { "row": 2, "column": 2 }
+  ]
+}
+```
+
 - **Request:**
 
 ```powershell
@@ -303,6 +364,7 @@ $gliderId
 
 - **Goal:** One full glider period moves the pattern diagonally by one cell on this grid.
 - **Endpoint:** `POST /api/boards/{id}/advance?generations=4`
+- **Swagger (copy-paste):** **POST /api/boards/{id}/advance** — set **`id`** to the glider GUID from TC-10. Set **`generations`** to **`4`**. No request body.
 - **Request:**
 
 ```powershell
@@ -330,6 +392,57 @@ $g.liveCells | Sort-Object row, column
 
 ---
 
+## Appendix — all `POST /api/boards` JSON bodies (quick copy)
+
+Use **`application/json`**. Run **Create board** once per pattern; each call returns a new `id`.
+
+**Block (TC-02):**
+
+```json
+{
+  "width": 4,
+  "height": 4,
+  "liveCells": [
+    { "row": 1, "column": 1 },
+    { "row": 1, "column": 2 },
+    { "row": 2, "column": 1 },
+    { "row": 2, "column": 2 }
+  ]
+}
+```
+
+**Blinker (TC-07):**
+
+```json
+{
+  "width": 3,
+  "height": 3,
+  "liveCells": [
+    { "row": 0, "column": 1 },
+    { "row": 1, "column": 1 },
+    { "row": 2, "column": 1 }
+  ]
+}
+```
+
+**Glider (TC-10):**
+
+```json
+{
+  "width": 6,
+  "height": 6,
+  "liveCells": [
+    { "row": 0, "column": 1 },
+    { "row": 1, "column": 2 },
+    { "row": 2, "column": 0 },
+    { "row": 2, "column": 1 },
+    { "row": 2, "column": 2 }
+  ]
+}
+```
+
+---
+
 ## Coverage checklist
 
 After running TC-01–TC-11:
@@ -350,4 +463,4 @@ After running TC-01–TC-11:
 - Negative tests and HTTP error codes (`400`, `404`, `422`).
 - Limits from `appsettings.json` (`BoardGame:MaxDimension`, `MaxGenerationsPerRequest`, `MaxFinalStateIterations`).
 - Restart/crash persistence drill (SQLite file survives — verify separately if needed).
-- Swagger UI click-through (TC-01 only hits the JSON URL).
+- Exhaustive Swagger UI exploratory testing beyond the flows described here (TC-01 uses the raw OpenAPI JSON URL in the browser).
